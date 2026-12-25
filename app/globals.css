@@ -22,6 +22,40 @@ button {
   display: flex;
   min-height: 100vh;
 }
+.ai-reply {
+  background: #1b1930;
+  border: 1px solid #49366f;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 18px;
+  line-height: 1.8;
+}
+
+.ai-reply strong {
+  display: block;
+  color: #b69aff;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.ai-reply p {
+  color: #e0ddef;
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.error-message {
+  color: #ff7777;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+.loading-message {
+  color: #b69aff;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
 
 .sidebar {
   width: 255px;
