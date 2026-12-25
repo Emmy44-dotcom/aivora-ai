@@ -1,18 +1,10 @@
+
 "use client";
 
 import { useState } from "react";
 import {
-  MessageCircle,
-  Image,
-  PenTool,
-  Code,
-  FileText,
-  Languages,
-  Mic,
-  Menu,
-  Plus,
-  Sparkles,
-  Send
+  MessageCircle, Image, PenTool, Code, FileText,
+  Languages, Mic, Menu, Plus, Sparkles, Send
 } from "lucide-react";
 
 const tools = [
@@ -28,7 +20,40 @@ const tools = [
 export default function Home() {
   const [activeTool, setActiveTool] = useState("AI Chat");
   const [message, setMessage] = useState("");
+  const [reply, setReply] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const [sidebar, setSidebar] = useState(true);
+
+  async function sendMessage() {
+    if (!message.trim() || loading) return;
+
+    const userMessage = message.trim();
+    setMessage("");
+    setReply("");
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: userMessage })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "AI request failed.");
+      }
+
+      setReply(data.reply || "No response received.");
+    } catch (err) {
+      setError(err.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <main className="app">
@@ -41,6 +66,8 @@ export default function Home() {
         <button className="new-chat" onClick={() => {
           setActiveTool("AI Chat");
           setMessage("");
+          setReply("");
+          setError("");
         }}>
           <Plus size={18} /> New Chat
         </button>
@@ -54,7 +81,11 @@ export default function Home() {
               <button
                 key={tool.name}
                 className={activeTool === tool.name ? "nav-item active" : "nav-item"}
-                onClick={() => setActiveTool(tool.name)}
+                onClick={() => {
+                  setActiveTool(tool.name);
+                  setReply("");
+                  setError("");
+                }}
               >
                 <Icon size={19} />
                 {tool.name}
@@ -85,7 +116,9 @@ export default function Home() {
 
         <div className="content">
           <div className="welcome">
-            <span className="welcome-badge"><Sparkles size={14} /> YOUR AI WORKSPACE</span>
+            <span className="welcome-badge">
+              <Sparkles size={14} /> YOUR AI WORKSPACE
+            </span>
             <h1>Welcome to <span>AIVORA AI</span></h1>
             <p>One platform. Infinite intelligence. What would you like to create today?</p>
           </div>
@@ -97,7 +130,11 @@ export default function Home() {
                 <button
                   className="tool-card"
                   key={tool.name}
-                  onClick={() => setActiveTool(tool.name)}
+                  onClick={() => {
+                    setActiveTool(tool.name);
+                    setReply("");
+                    setError("");
+                  }}
                 >
                   <div className="tool-icon"><Icon size={23} /></div>
                   <strong>{tool.name}</strong>
@@ -113,24 +150,46 @@ export default function Home() {
               <Sparkles size={18} />
               <strong>{activeTool}</strong>
             </div>
+
+            {reply && (
+              <div className="ai-reply">
+                <strong>AIVORA AI</strong>
+                <p>{reply}</p>
+              </div>
+            )}
+
+            {error && <p className="error-message">{error}</p>}
+
+            {loading && <p className="loading-message">AIVORA is thinking...</p>}
+
             <textarea
-              placeholder={`Ask AIVORA AI anything...`}
+              placeholder={`Ask ${activeTool} anything...`}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  sendMessage();
+                }
+              }}
             />
+
             <div className="chat-footer">
               <span>AI-powered workspace</span>
               <button
                 className="send-button"
-                onClick={() => alert("AI connection will be added in a later step.")}
-                disabled={!message.trim()}
+                onClick={sendMessage}
+                disabled={!message.trim() || loading}
               >
-                <Send size={17} /> Send
+                <Send size={17} />
+                {loading ? "Thinking..." : "Send"}
               </button>
             </div>
           </div>
 
-          <p className="footer-text">AIVORA AI © 2026 · Powered by intelligence</p>
+          <p className="footer-text">
+            AIVORA AI © 2026 · Powered by intelligence
+          </p>
         </div>
       </section>
     </main>
