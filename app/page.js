@@ -34,6 +34,10 @@ const [chatHistory, setChatHistory] = useState([]);
     setReply("");
     setError("");
     setLoading(true);
+    setChatHistory((prev) => [
+  ...prev,
+  { role: "user", content: userMessage }
+]);
 
     try {
       const response = await fetch("/api/chat", {
@@ -51,7 +55,14 @@ const [chatHistory, setChatHistory] = useState([]);
         throw new Error(data.error || "AI request failed.");
       }
 
-      setReply(data.reply || "No response received.");
+      const aiReply = data.reply || "No response received.";
+
+setReply(aiReply);
+
+setChatHistory((prev) => [
+  ...prev,
+  { role: "assistant", content: aiReply }
+]);
     } catch (err) {
       setError(err.message || "Something went wrong.");
     } finally {
