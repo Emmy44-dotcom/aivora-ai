@@ -21,6 +21,7 @@ export default function Home() {
   const [activeTool, setActiveTool] = useState("AI Chat");
   const [message, setMessage] = useState("");
   const [reply, setReply] = useState("");
+const [chatHistory, setChatHistory] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [sidebar, setSidebar] = useState(true);
@@ -38,7 +39,10 @@ export default function Home() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMessage })
+       body: JSON.stringify({
+  message: userMessage,
+  tool: activeTool
+})
       });
 
       const data = await response.json();
