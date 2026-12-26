@@ -81,6 +81,9 @@ setChatHistory((prev) => [
         <button className="new-chat" onClick={() => {
           setActiveTool("AI Chat");
           setMessage("");
+  setChatHistory([]);
+setReply("");
+setError("");
           setReply("");
           setError("");
         }}>
