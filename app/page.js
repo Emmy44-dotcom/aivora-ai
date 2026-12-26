@@ -166,12 +166,17 @@ setChatHistory((prev) => [
               <strong>{activeTool}</strong>
             </div>
 
-            {reply && (
-              <div className="ai-reply">
-                <strong>AIVORA AI</strong>
-                <p>{reply}</p>
-              </div>
-            )}
+         {chatHistory.map((chat, index) => (
+  <div
+    key={index}
+    className={chat.role === "user" ? "user-message" : "ai-reply"}
+  >
+    <strong>
+      {chat.role === "user" ? "You" : "AIVORA AI"}
+    </strong>
+    <p>{chat.content}</p>
+  </div>
+))}
 
             {error && <p className="error-message">{error}</p>}
 
